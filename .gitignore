@@ -1,7 +1,7 @@
 ﻿# Binaries / bundles
 *.tar.gz
 *.zip
-TRX
+/TRX
 lib/
 libs/
 

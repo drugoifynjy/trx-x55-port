@@ -1,0 +1,34 @@
+﻿{
+  "version": 4,
+  "name": "trx.zip",
+  "items": [
+    "TRX.sh",
+    "trx"
+  ],
+  "items_opt": [],
+  "attr": {
+    "title": "TRX (Tomb Raider 1-3)",
+    "porter": [
+      "drugoieofnjy"
+    ],
+    "desc": "Open-source reimplementation for Tomb Raider 1-3 (TRX). Draft PortMaster package template; requires user-supplied original game data and a compatible aarch64 build.",
+    "desc_md": null,
+    "inst": "Copy your original TR1/TR2/TR3 game data into ports/trx/games/ as described in README. No game assets are included.",
+    "inst_md": null,
+    "genres": [
+      "action",
+      "adventure"
+    ],
+    "image": null,
+    "rtr": false,
+    "exp": true,
+    "runtime": [],
+    "store": [],
+    "availability": "free",
+    "reqs": [],
+    "arch": [
+      "aarch64"
+    ],
+    "min_glibc": ""
+  }
+}
