@@ -1,0 +1,31 @@
+﻿# Binaries / bundles
+*.tar.gz
+*.zip
+TRX
+lib/
+libs/
+
+# Game data (never commit)
+games/
+cfg/
+saves/
+cache/
+*.phd
+*.tr2
+*.trc
+*.PHD
+*.TR2
+*.TRC
+*.sfx
+*.SFX
+*.dat
+*.DAT
+*.png
+*.jpg
+*.webp
+*.mp3
+*.ogg
+*.wav
+
+# Local temp
+*.log

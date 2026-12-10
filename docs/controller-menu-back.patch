@@ -1,0 +1,87 @@
+﻿diff --git a/src/trx/game/input/backends/controller.c b/src/trx/game/input/backends/controller.c
+index 2d88ecf..7766980 100644
+--- a/src/trx/game/input/backends/controller.c
++++ b/src/trx/game/input/backends/controller.c
+@@ -459,35 +459,61 @@ static void M_AssignAxis(
+         .keys = { { BT_AXIS, { .axis = axis }, axis_dir } },
+     };
+     M_AssignBinding(layout, role, slot, &bind);
+ }
+ 
++static bool M_IsBlacklistedController(const char *const name)
++{
++    if (name == nullptr) {
++        return false;
++    }
++    return strstr(name, "gpio-keys") != nullptr
++        || strcmp(name, "adc-joystick") == 0;
++}
++
+ static SDL_GameController *M_FindController(void)
+ {
+     if (m_Controller != nullptr) {
+         return m_Controller;
+     }
+ 
+     int32_t controllers = SDL_NumJoysticks();
+     LOG_INFO("%d controllers", controllers);
++    SDL_GameController *fallback = nullptr;
+     for (int32_t i = 0; i < controllers; i++) {
+         m_ControllerName = SDL_GameControllerNameForIndex(i);
+         m_ControllerType = SDL_GameControllerTypeForIndex(i);
+         bool is_game_controller = SDL_IsGameController(i);
+         LOG_DEBUG(
+             "controller %d: %s %d (%d)", i, m_ControllerName, m_ControllerType,
+             is_game_controller);
+-        if (is_game_controller) {
+-            SDL_GameController *const result = SDL_GameControllerOpen(i);
+-            if (result == nullptr) {
+-                LOG_ERROR("Could not open controller: %s", SDL_GetError());
++        if (!is_game_controller) {
++            continue;
++        }
++        SDL_GameController *const result = SDL_GameControllerOpen(i);
++        if (result == nullptr) {
++            LOG_ERROR("Could not open controller: %s", SDL_GetError());
++            continue;
++        }
++        if (M_IsBlacklistedController(m_ControllerName)) {
++            LOG_INFO("Skipping blacklisted controller %d: %s", i,
++                     m_ControllerName != nullptr ? m_ControllerName : "(null)");
++            if (fallback == nullptr) {
++                fallback = result;
++            } else {
++                SDL_GameControllerClose(result);
+             }
+-            return result;
++            continue;
++        }
++        if (fallback != nullptr) {
++            SDL_GameControllerClose(fallback);
++            fallback = nullptr;
+         }
++        return result;
+     }
+ 
+-    return nullptr;
++    return fallback;
+ }
+ 
+ static void M_ResetLayout(const INPUT_LAYOUT layout)
+ {
+     for (INPUT_ROLE role = 0; role < INPUT_ROLE_NUMBER_OF; role++) {
+@@ -572,10 +598,13 @@ static void M_Init(void)
+     // then load the defined default bindings into slot 0
+     for (int32_t i = 0; m_BuiltinLayout[i].role != (INPUT_ROLE)-1; i++) {
+         const BUILTIN_CONTROLLER_LAYOUT *const builtin = &m_BuiltinLayout[i];
+         m_Layout[INPUT_LAYOUT_DEFAULT][builtin->role].slots[0] = builtin->bind;
+     }
++    // Extra defaults for handheld/gamepad convenience: Select/Back button also
++    // acts as menu_back (in addition to B), so it works in menus.
++    M_AssignButton(INPUT_LAYOUT_DEFAULT, INPUT_ROLE_MENU_BACK, 1, SDL_CONTROLLER_BUTTON_BACK);
+     M_CheckConflicts(INPUT_LAYOUT_DEFAULT);
+ 
+     for (int32_t layout = INPUT_LAYOUT_CUSTOM_1;
+          layout < INPUT_LAYOUT_NUMBER_OF; layout++) {
+         M_ResetLayout(layout);
+
