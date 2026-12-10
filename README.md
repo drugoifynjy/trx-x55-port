@@ -1,6 +1,11 @@
-﻿# TRX на Powkiddy X55 (RK3566)
+# TRX на Powkiddy X55 (RK3566)
 
 Порт/упаковка [TRX](https://github.com/LostArtefacts/TRX) (Tomb Raider 1-3) для **Powkiddy X55** (RK3566, Mali-G52, Panfrost, Buildroot, Weston/XWayland).
+
+**EN:** Port/package scripts for running [TRX](https://github.com/LostArtefacts/TRX) (Tomb Raider 1-3) on Powkiddy X55 (RK3566, aarch64, Panfrost). No game assets included.
+
+- Releases: https://github.com/drugoifynjy/trx-x55-port/releases
+- Upstream engine: https://github.com/LostArtefacts/TRX
 
 > В репозитории **нет** игровых данных (уровни/текстуры/аудио из оригинальных игр). Нужны легальные файлы TR1/TR2/TR3.
 
