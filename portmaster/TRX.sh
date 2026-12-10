@@ -18,9 +18,10 @@ source $controlfolder/control.txt
 get_controls
 
 GAMEDIR=/$directory/ports/trx
-CONFDIR="$GAMEDIR/conf/"
-mkdir -p "$GAMEDIR/conf"
-cd "$GAMEDIR"
+CONFDIR="$GAMEDIR/conf"
+
+mkdir -p "$CONFDIR"
+cd "$GAMEDIR" || exit 1
 
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 
@@ -34,24 +35,40 @@ export TRX_GAMES_DIR="${TRX_GAMES_DIR:-$GAMEDIR/games}"
 export TRX_SAVES_DIR="${TRX_SAVES_DIR:-$GAMEDIR/saves}"
 export TRX_SCREENSHOTS_DIR="${TRX_SCREENSHOTS_DIR:-$GAMEDIR/screenshots}"
 export TRX_CACHE_DIR="${TRX_CACHE_DIR:-$GAMEDIR/cache}"
-
 mkdir -p "$TRX_CONFIG_DIR" "$TRX_SAVES_DIR" "$TRX_SCREENSHOTS_DIR" "$TRX_CACHE_DIR"
 
 export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
 
-# Use PortMaster-provided libgl if available (GLES/GL compatibility layer).
 if [ -f "${controlfolder}/libgl_${CFW_NAME}.txt" ]; then
   source "${controlfolder}/libgl_${CFW_NAME}.txt"
-else
-  if [ -f "${controlfolder}/libgl_default.txt" ]; then
-    source "${controlfolder}/libgl_default.txt"
-  fi
+elif [ -f "${controlfolder}/libgl_default.txt" ]; then
+  source "${controlfolder}/libgl_default.txt"
 fi
 
-$GPTOKEYB "TRX.${DEVICE_ARCH}" -c "$GAMEDIR/trx.gptk" &
-pm_platform_helper "$GAMEDIR/TRX.${DEVICE_ARCH}"
+# Prefer arch-suffixed binary if present, else plain TRX.
+TRX_BIN="$GAMEDIR/TRX.${DEVICE_ARCH}"
+if [ ! -f "$TRX_BIN" ] && [ -f "$GAMEDIR/TRX" ]; then
+  TRX_BIN="$GAMEDIR/TRX"
+fi
+if [ ! -f "$TRX_BIN" ]; then
+  echo "TRX binary not found. Expected $GAMEDIR/TRX.${DEVICE_ARCH} or $GAMEDIR/TRX"
+  pm_finish
+  exit 1
+fi
+chmod +x "$TRX_BIN" 2>/dev/null
 
-# Default: TR1. Pass -e 2 / -e 3 via custom launch scripts if needed.
-./TRX.${DEVICE_ARCH} "$@"
+$GPTOKEYB "$(basename "$TRX_BIN")" -c "$GAMEDIR/trx.gptk" &
+pm_platform_helper "$TRX_BIN"
+
+# Usage: ./TRX.sh      -> TR1
+#        ./TRX.sh -e 2 -> TR2
+#        ./TRX.sh -e 3 -> TR3
+# TRX2.sh / TRX3.sh wrappers set TRX_ENGINE.
+TRX_ENGINE="${TRX_ENGINE:-1}"
+if [ "$TRX_ENGINE" != "1" ]; then
+  "$TRX_BIN" -e "$TRX_ENGINE" "$@"
+else
+  "$TRX_BIN" "$@"
+fi
 
 pm_finish

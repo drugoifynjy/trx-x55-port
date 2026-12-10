@@ -1,8 +1,10 @@
-﻿{
+{
   "version": 4,
   "name": "trx.zip",
   "items": [
     "TRX.sh",
+    "TRX2.sh",
+    "TRX3.sh",
     "trx"
   ],
   "items_opt": [],

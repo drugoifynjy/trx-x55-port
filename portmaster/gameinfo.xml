@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<gameList>
+  <game>
+    <path>./TRX.sh</path>
+    <name>TRX</name>
+    <desc>Open-source reimplementation of the classic Tomb Raider 1-3 engines (TRX). Requires original game data files (not included).</desc>
+    <releasedate>20260101T000000</releasedate>
+    <developer>LostArtefacts / TRX contributors</developer>
+    <publisher>Community port</publisher>
+    <genre>Action, Adventure</genre>
+    <image>./trx/cover.png</image>
+  </game>
+</gameList>
