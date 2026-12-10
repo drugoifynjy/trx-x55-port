@@ -18,6 +18,18 @@ source $controlfolder/control.txt
 get_controls
 
 GAMEDIR=/$directory/ports/trx
+
+# X55 OS path: environment is already prepared by x55-run-port (X11/Weston,
+# SDL, audio). Use the X55-specific launch.sh which also contains the
+# controller mapping and Start+Select exit watcher.
+if [ -x "/usr/bin/x55-run-port" ] && [ -f "$GAMEDIR/launch.sh" ]; then
+  cd "$GAMEDIR" || exit 1
+  if [ -n "${TRX_ENGINE:-}" ] && [ "${TRX_ENGINE}" != "1" ]; then
+    exec ./launch.sh -e "$TRX_ENGINE" "$@"
+  fi
+  exec ./launch.sh "$@"
+fi
+
 CONFDIR="$GAMEDIR/conf"
 
 mkdir -p "$CONFDIR"
