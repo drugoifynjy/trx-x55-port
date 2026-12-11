@@ -9,13 +9,15 @@ elif [ -d "/opt/tools/PortMaster/" ]; then
   controlfolder="/opt/tools/PortMaster"
 elif [ -d "$XDG_DATA_HOME/PortMaster/" ]; then
   controlfolder="$XDG_DATA_HOME/PortMaster"
+elif [ -d "/storage/.config/PortMaster/" ]; then
+  controlfolder="/storage/.config/PortMaster"
 else
   controlfolder="/roms/ports/PortMaster"
 fi
 
-source $controlfolder/control.txt
+source "$controlfolder/control.txt"
 [ -f "${controlfolder}/mod_${CFW_NAME}.txt" ] && source "${controlfolder}/mod_${CFW_NAME}.txt"
-get_controls
+get_controls 2>/dev/null || true
 
 GAMEDIR=/$directory/ports/trx
 
@@ -49,7 +51,8 @@ export TRX_SCREENSHOTS_DIR="${TRX_SCREENSHOTS_DIR:-$GAMEDIR/screenshots}"
 export TRX_CACHE_DIR="${TRX_CACHE_DIR:-$GAMEDIR/cache}"
 mkdir -p "$TRX_CONFIG_DIR" "$TRX_SAVES_DIR" "$TRX_SCREENSHOTS_DIR" "$TRX_CACHE_DIR"
 
-export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$LD_LIBRARY_PATH"
+DEVICE_ARCH="${DEVICE_ARCH:-aarch64}"
+export LD_LIBRARY_PATH="$GAMEDIR/libs.${DEVICE_ARCH}:$GAMEDIR/libs:$LD_LIBRARY_PATH"
 
 if [ -f "${controlfolder}/libgl_${CFW_NAME}.txt" ]; then
   source "${controlfolder}/libgl_${CFW_NAME}.txt"
@@ -72,7 +75,10 @@ chmod +x "$TRX_BIN" 2>/dev/null
 # TRX has native SDL gamepad support. gptokeyb can cause double input on some
 # devices; enable only if you need a keyboard-mapping fallback.
 # $GPTOKEYB "$(basename "$TRX_BIN")" -c "$GAMEDIR/trx.gptk" &
-pm_platform_helper "$TRX_BIN"
+
+if command -v pm_platform_helper >/dev/null 2>&1; then
+  pm_platform_helper "$TRX_BIN"
+fi
 
 # Usage: ./TRX.sh      -> TR1
 #        ./TRX.sh -e 2 -> TR2
@@ -85,4 +91,8 @@ else
   "$TRX_BIN" "$@"
 fi
 
-pm_finish
+status=$?
+if command -v pm_finish >/dev/null 2>&1; then
+  pm_finish
+fi
+exit $status
