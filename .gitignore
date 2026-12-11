@@ -23,6 +23,8 @@ cache/
 *.png
 *.jpg
 *.webp
+!portmaster/screenshot.png
+!portmaster/cover.png
 *.mp3
 *.ogg
 *.wav
