@@ -69,7 +69,9 @@ if [ ! -f "$TRX_BIN" ]; then
 fi
 chmod +x "$TRX_BIN" 2>/dev/null
 
-$GPTOKEYB "$(basename "$TRX_BIN")" -c "$GAMEDIR/trx.gptk" &
+# TRX has native SDL gamepad support. gptokeyb can cause double input on some
+# devices; enable only if you need a keyboard-mapping fallback.
+# $GPTOKEYB "$(basename "$TRX_BIN")" -c "$GAMEDIR/trx.gptk" &
 pm_platform_helper "$TRX_BIN"
 
 # Usage: ./TRX.sh      -> TR1
